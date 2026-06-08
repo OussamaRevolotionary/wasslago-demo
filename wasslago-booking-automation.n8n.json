@@ -1,0 +1,197 @@
+{
+  "name": "Wasslago — Booking Automation",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "wasslago-booking",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "id": "webhook",
+      "name": "Booking received (Webhook)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        220,
+        360
+      ],
+      "webhookId": "wasslago-booking"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Handles both JSON and text/plain bodies (text/plain avoids CORS preflight from the browser).\nconst raw = $input.first().json;\nconst b = typeof raw.body === 'string' ? JSON.parse(raw.body || '{}') : (raw.body || raw);\nreturn [{ json: {\n  clientEmail: b.clientEmail || '',\n  pair: b.pair || '',\n  document: b.document || '',\n  slot: b.slot || '',\n  translatorName: b.translatorName || '',\n  translatorLangs: b.translatorLangs || '',\n  translatorEmail: 'translator@wasslago.com'\n} }];"
+      },
+      "id": "normalize",
+      "name": "Normalize booking",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        460,
+        360
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.clientEmail }}",
+        "subject": "=Your Wasslago translation is booked ✅ ({{ $json.document }})",
+        "emailType": "html",
+        "message": "=<div style=\"font-family:Arial,sans-serif;max-width:520px\"><h2 style=\"color:#4f39f6\">Your translation is booked</h2><p>Hi,</p><p>Your <b>{{ $json.document }}</b> translation ({{ $json.pair }}) has been booked with <b>{{ $json.translatorName }}</b> ({{ $json.translatorLangs }}).</p><p><b>Slot:</b> {{ $json.slot }}</p><p>You'll be able to chat with your translator and track progress in your Wasslago dashboard.</p><p style=\"color:#6b7090;font-size:13px\">— The Wasslago team · app.wasslago.com</p></div>",
+        "options": {}
+      },
+      "id": "client-email",
+      "name": "Email client (confirmation)",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        700,
+        220
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "REPLACE_WITH_YOUR_GMAIL_CREDENTIAL_ID",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "calendar": {
+          "__rl": true,
+          "mode": "list",
+          "value": "primary"
+        },
+        "start": "={{ $now.plus(1, 'day').toISO() }}",
+        "end": "={{ $now.plus(1, 'day').plus(1, 'hour').toISO() }}",
+        "additionalFields": {
+          "summary": "=Wasslago: {{ $json.document }} ({{ $json.pair }}) — {{ $json.translatorName }}",
+          "description": "=Booked slot: {{ $json.slot }}\nClient: {{ $json.clientEmail }}\nTranslator: {{ $json.translatorName }} ({{ $json.translatorLangs }})",
+          "attendees": [
+            "={{ $json.clientEmail }}",
+            "={{ $json.translatorEmail }}"
+          ]
+        }
+      },
+      "id": "calendar",
+      "name": "Create calendar invite",
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.3,
+      "position": [
+        940,
+        220
+      ],
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "REPLACE_WITH_YOUR_GOOGLE_CALENDAR_CREDENTIAL_ID",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.translatorEmail }}",
+        "subject": "=New Wasslago job: {{ $json.document }} ({{ $json.pair }})",
+        "emailType": "html",
+        "message": "=<div style=\"font-family:Arial,sans-serif;max-width:520px\"><h2 style=\"color:#4f39f6\">New job assigned</h2><p>Hi {{ $json.translatorName }},</p><p>You've been matched to a <b>{{ $json.document }}</b> translation ({{ $json.pair }}).</p><p><b>Slot:</b> {{ $json.slot }}<br><b>Client:</b> {{ $json.clientEmail }}</p><p>Open Wasslago to accept and start.</p><p style=\"color:#6b7090;font-size:13px\">— Wasslago automation</p></div>",
+        "options": {}
+      },
+      "id": "translator-email",
+      "name": "Notify translator",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        700,
+        460
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "REPLACE_WITH_YOUR_GMAIL_CREDENTIAL_ID",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={ \"status\": \"ok\", \"live\": true, \"steps\": [\"logged\",\"matched\",\"client_email\",\"calendar\",\"translator_notified\"] }",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              { "name": "Access-Control-Allow-Origin", "value": "*" }
+            ]
+          }
+        }
+      },
+      "id": "respond",
+      "name": "Respond to site",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1180,
+        360
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Wasslago Booking Automation\n\nFires when the demo's **booking confirmation** POSTs here.\nWebhook → normalize → (Gmail to client • Google Calendar invite • Gmail to translator) → respond.\n\n**Setup**\n1. Connect a **Gmail** credential on both email nodes, and a **Google Calendar** credential on the calendar node.\n2. In *Normalize booking*, set the translator's real email (placeholder = translator@wasslago.com).\n3. **Save** → toggle **Active** → copy the **Production URL** from the Webhook node.\n4. Paste that URL into `index.html` → `CONFIG.BOOKING_URL`. The demo's automation panel then shows a green **LIVE** badge.\n\nCORS is set to `*` on the Webhook so the demo page can call it from anywhere.",
+        "height": 360,
+        "width": 430,
+        "color": 6
+      },
+      "id": "sticky",
+      "name": "Setup notes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -280,
+        220
+      ]
+    }
+  ],
+  "connections": {
+    "Booking received (Webhook)": {
+      "main": [
+        [
+          { "node": "Normalize booking", "type": "main", "index": 0 }
+        ]
+      ]
+    },
+    "Normalize booking": {
+      "main": [
+        [
+          { "node": "Email client (confirmation)", "type": "main", "index": 0 },
+          { "node": "Notify translator", "type": "main", "index": 0 }
+        ]
+      ]
+    },
+    "Email client (confirmation)": {
+      "main": [
+        [
+          { "node": "Create calendar invite", "type": "main", "index": 0 }
+        ]
+      ]
+    },
+    "Create calendar invite": {
+      "main": [
+        [
+          { "node": "Respond to site", "type": "main", "index": 0 }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateId": "wasslago-booking-automation",
+    "description": "Booking automation for Wasslago: webhook → confirmation email + calendar invite + translator notification."
+  },
+  "tags": [
+    { "name": "Wasslago" },
+    { "name": "OussamaLabs" }
+  ]
+}

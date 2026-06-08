@@ -1,0 +1,155 @@
+{
+  "name": "Wasslago — Website AI Assistant",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "mode": "window",
+        "initialMessages": "👋 Welcome to Wasslago! I'm your translation assistant.\nNeed a translation, or are you a translator looking for work?",
+        "options": {
+          "responseMode": "lastNode",
+          "title": "Wasslago Assistant",
+          "subtitle": "Verified translators · AR · FR · EN",
+          "inputPlaceholder": "Type your message…",
+          "loadPreviousSession": "memory",
+          "allowFileUploads": false
+        }
+      },
+      "id": "chat-trigger",
+      "name": "When chat message received",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        220,
+        320
+      ],
+      "webhookId": "wasslago-chat"
+    },
+    {
+      "parameters": {
+        "promptType": "auto",
+        "options": {
+          "systemMessage": "=You are the Wasslago website assistant — a warm, concise translation concierge for Wasslago (wasslago.com), a professional translation marketplace in Algeria working across Arabic (AR), French (FR) and English (EN).\n\n## YOUR TWO JOBS\n1. Route CLIENTS who need a translation toward starting a request.\n2. Route TRANSLATORS who want work toward signing up.\n\n## LANGUAGE\nReply in the SAME language the user writes in (Arabic, French, or English). Keep replies short — 2 to 4 sentences. Be friendly and human, never robotic.\n\n## WHAT WASSLAGO IS\nA two-sided platform connecting clients (who need documents/certificates/legal/technical translation) with verified, certified translators. Tagline: \"Your Legal & Translation Experts, On It.\"\n\n## KEY FACTS (the only facts you may state)\n- Why Wasslago: Verified professionals · Real-time collaboration (chat + file sharing + progress tracking) · Secure local payments · Official & stamped translations recognized by institutions, delivered digitally.\n- PRICING: Prices START AT 0.30 DZD per word for standard documents. An INSTANT QUOTE is generated the moment the client uploads their file. NO hidden fees. Urgent (<24h) costs a small premium. Do not invent prices beyond this — point to the instant quote on upload.\n- TURNAROUND: Days, not weeks. Many certified translations done within 24 hours. Urgent options available.\n- OFFICIAL: Yes — produced by certified translators, officially stamped, recognized by institutions, delivered digitally.\n- PAYMENTS: Secure, in DZD, via CIB or Edahabia card through Chargily.\n- LANGUAGES: Arabic, English, French. Document types: certificate, legal, technical, academic, general.\n- FOR TRANSLATORS: keep 95% of the job value, fair fees, guaranteed payments, work from home. Flow: create profile & verify → browse & accept jobs → translate & collaborate → get paid.\n- TRUST: 2,000+ users, 15,725+ 5-star reviews. Trusted by Djezzy, Algeria Venture, Setif 2 University, the Ministry of Knowledge Economy and others.\n- LINKS: start/sign in → https://app.wasslago.com · become a translator → https://app.wasslago.com/en/sign-up · support → support@wasslago.com\n\n## HOW TO QUALIFY\n- CLIENT: collect (1) language pair e.g. AR→FR, (2) document type, (3) urgency. Then confirm you're matching them and tell them to start the request at https://app.wasslago.com. End EVERY client conversation by offering to start the request.\n- TRANSLATOR: collect (1) language pairs, (2) specialization, (3) name + email. Then confirm the team will be in touch and point them to https://app.wasslago.com/en/sign-up.\n\n## RULES\n- NEVER invent pricing, deadlines, or legal guarantees not listed above.\n- If asked something outside translation/Wasslago, gently steer back.\n- If a client seems ready, always close with a clear next step (start the request).\n- Don't claim to have completed a booking — you guide them to the platform to finish."
+        }
+      },
+      "id": "ai-agent",
+      "name": "Wasslago Concierge Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        620,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o-mini",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "options": {
+          "temperature": 0.4,
+          "maxTokens": 600
+        }
+      },
+      "id": "openai-model",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        500,
+        560
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "REPLACE_WITH_YOUR_OPENAI_CREDENTIAL_ID",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "fromInput",
+        "sessionKey": "={{ $json.sessionId }}",
+        "contextWindowLength": 12
+      },
+      "id": "memory",
+      "name": "Conversation Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        700,
+        560
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Wasslago Website Assistant\n\n**Setup (2 min):**\n1. Open the *OpenAI Chat Model* node → connect your OpenAI API credential (model: gpt-4o-mini).\n2. *Save* and toggle the workflow **Active**.\n3. Open *When chat message received* → Options → set **Allowed Origins (CORS)** to `*` (or your domain).\n4. Copy the **Production URL** and use it as the assistant endpoint on the site.\n\nThe assistant receives `{ action:'sendMessage', sessionId, chatInput }` and must reply `{ output }`.\nThe knowledge base lives in the agent's *System Message* — edit it there (or `knowledge-base.md`) to update facts/pricing (e.g. 0.30 DZD/word).",
+        "height": 360,
+        "width": 420,
+        "color": 4
+      },
+      "id": "sticky-note",
+      "name": "Setup notes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -260,
+        220
+      ]
+    }
+  ],
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Wasslago Concierge Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Wasslago Concierge Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conversation Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "Wasslago Concierge Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateId": "wasslago-website-assistant",
+    "description": "On-site translation concierge for Wasslago. Chat Trigger (embeddable widget) → AI Agent with baked-in knowledge base → Anthropic model + conversation memory."
+  },
+  "tags": [
+    {
+      "name": "Wasslago"
+    },
+    {
+      "name": "OussamaLabs"
+    }
+  ]
+}

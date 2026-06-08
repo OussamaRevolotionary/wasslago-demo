@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wasslago — Interactive Mockup · OussamaLabs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* ============================================================
+     BRAND — matched to live wasslago.com (indigo / violet on white)
+     ============================================================ */
+  :root{
+    --indigo:#4f39f6;
+    --indigo-d:#3a27d6;
+    --violet:#7c4dff;
+    --pink:#ff4ecd;
+    --indigo-soft:#eef0ff;
+    --accent:#ff7a4d;
+    --ink:#15172b;
+    --ink-2:#3b3f5c;
+    --ink-3:#6b7090;
+    /* dark studio shell (presentation backdrop) */
+    --bg:#0a0b14;
+    --panel:#12131f;
+    --panel-2:#181a29;
+    --line:#23263b;
+    --txt:#eef0fb;
+    --txt-dim:#9aa0c2;
+    --txt-faint:#646a8f;
+    --radius:18px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:'Manrope',sans-serif;
+    background:
+      radial-gradient(1100px 600px at 12% -10%, rgba(124,77,255,.16), transparent 60%),
+      radial-gradient(900px 520px at 100% 0%, rgba(79,57,246,.14), transparent 55%),
+      var(--bg);
+    color:var(--txt);min-height:100vh;line-height:1.55;
+    padding:34px 18px 70px;-webkit-font-smoothing:antialiased;overflow-x:hidden;
+  }
+  [dir="rtl"]{font-family:'Noto Sans Arabic','Manrope',sans-serif}
+  [dir="rtl"] h1,[dir="rtl"] h2,[dir="rtl"] h3,[dir="rtl"] h4{font-family:'Noto Sans Arabic','Sora',sans-serif}
+  h1,h2,h3,h4{font-family:'Sora',sans-serif;letter-spacing:-.02em;line-height:1.08}
+  .wrap{max-width:1080px;margin:0 auto}
+
+  /* ---------- language toggle ---------- */
+  .topbar{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;margin-bottom:22px;flex-wrap:wrap}
+  .seg{display:inline-flex;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px;gap:2px}
+  .seg button{border:none;background:none;color:var(--txt-dim);font-family:'Sora';font-weight:600;font-size:12.5px;
+    padding:7px 15px;border-radius:999px;cursor:pointer;transition:.18s}
+  .seg button.on{background:linear-gradient(135deg,var(--violet),var(--indigo));color:#fff}
+  .brandline{display:flex;align-items:center;gap:10px;font-family:'Sora';font-weight:800;font-size:16px;color:var(--txt)}
+
+  /* ---------- doc header ---------- */
+  .eyebrow{display:inline-flex;align-items:center;gap:9px;font-family:'Sora';font-weight:600;font-size:11px;
+    letter-spacing:.16em;text-transform:uppercase;color:#bda9ff;border:1px solid var(--line);
+    background:var(--panel);padding:7px 14px;border-radius:999px;margin-bottom:18px}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--violet);box-shadow:0 0 12px var(--violet)}
+  h1.title{font-size:clamp(28px,4.4vw,46px);font-weight:800;margin-bottom:14px;max-width:760px}
+  h1.title span{background:linear-gradient(120deg,var(--violet),var(--indigo) 70%);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .lede{color:var(--txt-dim);font-size:16.5px;max-width:620px}
+  .by{margin-top:14px;font-size:13px;color:var(--txt-faint)}
+  .by b{color:var(--txt-dim);font-weight:600}
+
+  /* ============================================================
+     STAGE — phone + side annotations
+     ============================================================ */
+  .stage{display:grid;grid-template-columns:1fr 380px;gap:46px;margin-top:40px;align-items:center}
+  @media(max-width:920px){.stage{grid-template-columns:1fr;gap:34px}.side{order:-1}}
+
+  /* ---------- phone frame ---------- */
+  .phone{
+    width:374px;max-width:100%;margin:0 auto;position:relative;
+    background:#07070f;border:13px solid #07070f;border-radius:52px;
+    box-shadow:0 40px 90px rgba(0,0,0,.6), 0 0 0 1px #1b1d2e, 0 0 70px rgba(124,77,255,.18);
+  }
+  .notch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:130px;height:26px;
+    background:#07070f;border-radius:0 0 16px 16px;z-index:60}
+  .screen{position:relative;width:100%;height:min(760px,80vh);background:#fff;border-radius:40px;
+    overflow:hidden;display:flex;flex-direction:column;color:var(--ink)}
+
+  .statusbar{display:flex;justify-content:space-between;align-items:center;padding:11px 22px 4px;
+    font-size:11px;color:var(--ink-2);font-weight:600;flex-shrink:0;background:#fff}
+  .pscroll{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+  .pscroll::-webkit-scrollbar{width:0}
+
+  /* in-phone white header */
+  .pheader{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;
+    background:#fff;border-bottom:1px solid #eef0f6;position:sticky;top:0;z-index:30}
+  .plogo{display:flex;align-items:center;gap:9px}
+  .plogo .mk{width:30px;height:30px}
+  .plogo .wm{font-family:'Sora';font-weight:800;font-size:16px;letter-spacing:.02em;color:var(--ink)}
+  .pburger{width:40px;height:40px;border-radius:11px;border:1px solid #e6e8f0;background:#fff;
+    display:flex;flex-direction:column;gap:4px;align-items:center;justify-content:center;cursor:pointer;transition:.2s}
+  .pburger:hover{border-color:var(--indigo)}
+  .pburger span{display:block;width:18px;height:2px;background:var(--ink);border-radius:2px;transition:.28s}
+  .pburger.open span:nth-child(1){transform:translateY(6px) rotate(45deg)}
+  .pburger.open span:nth-child(2){opacity:0}
+  .pburger.open span:nth-child(3){transform:translateY(-6px) rotate(-45deg)}
+
+  /* in-phone purple hero */
+  .phero{
+    background:
+      radial-gradient(420px 240px at 50% 0%, rgba(255,255,255,.16), transparent 70%),
+      linear-gradient(180deg,#5a46f6,#4528ec);
+    color:#fff;padding:30px 22px 34px;text-align:center;position:relative;overflow:hidden;
+  }
+  .pbadge{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.12);
+    border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:5px 6px 5px 6px;margin-bottom:20px;font-size:11px}
+  .pbadge b{background:#fff;color:var(--indigo);font-weight:700;padding:3px 9px;border-radius:999px;font-family:'Sora'}
+  .pbadge span{padding:0 9px 0 2px;color:#eae7ff;font-weight:600}
+  .phero h2{font-size:25px;font-weight:800;line-height:1.12;margin-bottom:14px}
+  .phero p{font-size:13px;color:#dcd8ff;max-width:280px;margin:0 auto 22px}
+  .phero-cta{display:flex;flex-direction:column;gap:10px;max-width:250px;margin:0 auto}
+  .pbtn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 18px;border-radius:14px;
+    font-family:'Sora';font-weight:700;font-size:13.5px;cursor:pointer;border:none;transition:.2s;text-decoration:none}
+  .pbtn svg{width:15px;height:15px}
+  .pbtn-white{background:#fff;color:var(--ink)}
+  .pbtn-white:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(0,0,0,.25)}
+  .pbtn-glass{background:rgba(255,255,255,.08);color:#fff;border:1.5px solid rgba(255,255,255,.4)}
+  .pbtn-glass:hover{background:rgba(255,255,255,.16)}
+  .ptag{margin-top:20px;font-size:11px;color:#cfc9ff;font-weight:500}
+  .ptag u{text-decoration:none;border-bottom:2px solid var(--accent);padding-bottom:1px}
+
+  /* in-phone why strip */
+  .pwhy{padding:24px 18px 30px;background:#fafbff}
+  .pwhy .wt{font-family:'Sora';font-weight:700;font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--indigo);margin-bottom:14px;text-align:center}
+  .pfeat{display:flex;align-items:center;gap:13px;background:#fff;border:1px solid #eef0f6;border-radius:14px;
+    padding:13px;margin-bottom:10px}
+  .pfeat .ic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;flex-shrink:0;
+    background:var(--indigo-soft);color:var(--indigo)}
+  .pfeat .ic svg{width:19px;height:19px}
+  .pfeat b{font-family:'Sora';font-size:13.5px;display:block;color:var(--ink)}
+  .pfeat span{font-size:11.5px;color:var(--ink-3)}
+  .ptrust{text-align:center;font-size:10.5px;color:var(--ink-3);padding:6px 18px 22px;background:#fafbff}
+  .ptrust b{color:var(--indigo)}
+
+  /* ---------- in-phone nav drawer ---------- */
+  .pscrim{position:absolute;inset:0;background:rgba(20,16,50,.45);backdrop-filter:blur(2px);
+    opacity:0;pointer-events:none;transition:.3s;z-index:40}
+  .pscrim.show{opacity:1;pointer-events:auto}
+  .pdrawer{position:absolute;top:0;right:0;height:100%;width:80%;background:#fff;
+    transform:translateX(100%);transition:transform .32s cubic-bezier(.4,0,.2,1);z-index:42;
+    padding:18px 16px;display:flex;flex-direction:column;box-shadow:-22px 0 50px rgba(20,16,50,.25)}
+  .pdrawer.open{transform:translateX(0)}
+  [dir="rtl"] .pdrawer{right:auto;left:0;transform:translateX(-100%);box-shadow:22px 0 50px rgba(20,16,50,.25)}
+  [dir="rtl"] .pdrawer.open{transform:translateX(0)}
+  .pdh{display:flex;justify-content:space-between;align-items:center;padding-bottom:14px;border-bottom:1px solid #eef0f6;margin-bottom:10px}
+  .pdh b{font-family:'Sora';font-size:12px;letter-spacing:.06em;color:var(--ink-3);text-transform:uppercase}
+  .pclose{width:30px;height:30px;border-radius:9px;border:1px solid #e6e8f0;background:none;color:var(--ink-3);font-size:19px;cursor:pointer;line-height:1}
+  .pnav{display:flex;align-items:center;gap:12px;padding:13px 10px;border-radius:11px;color:var(--ink);
+    font-family:'Sora';font-size:14.5px;font-weight:600;cursor:pointer}
+  .pnav svg{width:18px;height:18px;color:var(--indigo)}
+  .pnav:hover{background:var(--indigo-soft)}
+  .pdrawer .dv{height:1px;background:#eef0f6;margin:10px 4px}
+  .pmenu-cta{margin-top:auto;display:flex;flex-direction:column;gap:10px}
+
+  /* ---------- in-phone chat fab + panel ---------- */
+  .pfab{position:absolute;bottom:18px;right:18px;z-index:38;width:54px;height:54px;border-radius:50%;
+    background:linear-gradient(135deg,var(--violet),var(--indigo));border:none;cursor:pointer;
+    box-shadow:0 12px 30px rgba(79,57,246,.5);display:grid;place-items:center;transition:.25s}
+  [dir="rtl"] .pfab{right:auto;left:18px}
+  .pfab:hover{transform:scale(1.07)}
+  .pfab svg{width:24px;height:24px;color:#fff}
+  .pfab.hide{transform:scale(0);opacity:0;pointer-events:none}
+  .pfab .nb{position:absolute;top:-2px;right:-2px;width:19px;height:19px;border-radius:50%;background:var(--accent);
+    color:#fff;font-size:10.5px;font-weight:800;display:grid;place-items:center;font-family:'Sora';border:2px solid #fff}
+
+  .overlay{position:absolute;inset:0;z-index:44;background:#fff;display:flex;flex-direction:column;
+    transform:translateY(14px);opacity:0;pointer-events:none;transition:.3s}
+  .overlay.open{transform:none;opacity:1;pointer-events:auto}
+
+  .chat-head{display:flex;align-items:center;gap:11px;padding:14px 16px;
+    background:linear-gradient(135deg,var(--indigo),var(--violet));color:#fff}
+  .chat-head .av{width:38px;height:38px;border-radius:11px;background:rgba(255,255,255,.18);display:grid;place-items:center;font-family:'Sora';font-weight:800}
+  .chat-head .ht b{font-family:'Sora';font-size:14.5px;display:block}
+  .chat-head .ht span{font-size:11px;color:#d9f4e7;display:flex;align-items:center;gap:5px}
+  .chat-head .ht span::before{content:"";width:7px;height:7px;border-radius:50%;background:#5ef0b0;box-shadow:0 0 8px #5ef0b0}
+  .chat-head .x{margin-inline-start:auto;background:none;border:none;color:#fff;font-size:22px;cursor:pointer;line-height:1}
+  .chat-body{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:11px;background:#f6f7fc}
+  .msg{max-width:85%;padding:10px 13px;border-radius:15px;font-size:13.3px;line-height:1.5;animation:mi .3s ease}
+  @keyframes mi{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+  .msg.bot{background:#fff;border:1px solid #e8eaf4;color:var(--ink);border-bottom-left-radius:4px;align-self:flex-start}
+  .msg.user{background:linear-gradient(135deg,var(--indigo),var(--violet));color:#fff;border-bottom-right-radius:4px;align-self:flex-end}
+  [dir="rtl"] .msg.bot{border-bottom-left-radius:15px;border-bottom-right-radius:4px}
+  [dir="rtl"] .msg.user{border-bottom-right-radius:15px;border-bottom-left-radius:4px}
+  .msg.bot b{color:var(--indigo)}
+  .quick{display:flex;flex-wrap:wrap;gap:7px;align-self:flex-start;max-width:94%}
+  .quick button{padding:8px 12px;border:1px solid var(--indigo);background:#fff;color:var(--indigo);
+    border-radius:11px;font-size:12.2px;font-weight:600;cursor:pointer;font-family:'Manrope';transition:.15s}
+  .quick button:hover{background:var(--indigo-soft)}
+  .sys-line{align-self:center;font-size:11px;color:#1a9d6e;font-family:'Sora';font-weight:600;
+    background:#e7faf1;border:1px solid #b6ecd4;padding:5px 11px;border-radius:999px}
+  .typing{align-self:flex-start;display:flex;gap:4px;padding:12px 15px;background:#fff;border:1px solid #e8eaf4;border-radius:15px}
+  .typing i{width:7px;height:7px;border-radius:50%;background:#b9bed8;animation:bl 1.2s infinite}
+  .typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}
+  @keyframes bl{0%,60%,100%{opacity:.3}30%{opacity:1}}
+  .chat-foot{padding:11px 13px;border-top:1px solid #eef0f6;display:flex;gap:8px;align-items:center;background:#fff}
+  .chat-foot input{flex:1;padding:11px 14px;border:1px solid #e6e8f0;border-radius:12px;background:#f6f7fc;color:var(--ink);font-family:inherit;font-size:13.3px}
+  .chat-foot input:focus{outline:none;border-color:var(--indigo)}
+  .chat-foot button{width:42px;height:42px;border-radius:12px;border:none;background:linear-gradient(135deg,var(--indigo),var(--violet));cursor:pointer;display:grid;place-items:center;flex-shrink:0}
+  .chat-foot button svg{width:17px;height:17px;color:#fff}
+  [dir="rtl"] .chat-foot button svg{transform:scaleX(-1)}
+  .chat-powered{text-align:center;font-size:9.5px;color:var(--ink-3);padding:5px 0 7px;background:#fff;letter-spacing:.03em}
+
+  /* ---------- in-phone booking ---------- */
+  .bk-head{display:flex;align-items:center;justify-content:space-between;padding:15px 16px;border-bottom:1px solid #eef0f6}
+  .bk-head .t{font-family:'Sora';font-weight:700;font-size:15px;display:flex;align-items:center;gap:9px;color:var(--ink)}
+  .bk-head .x{background:none;border:none;color:var(--ink-3);font-size:22px;cursor:pointer;line-height:1}
+  .bk-body{flex:1;overflow-y:auto;padding:18px 16px}
+  .sbar{display:flex;gap:6px;margin-bottom:20px}
+  .sbar i{flex:1;height:4px;border-radius:4px;background:#e8eaf4;transition:.3s}
+  .sbar i.on{background:linear-gradient(90deg,var(--indigo),var(--violet))}
+  .field{margin-bottom:16px}
+  .field label{display:block;font-size:12px;font-weight:600;color:var(--ink-2);margin-bottom:8px}
+  .opts{display:flex;gap:8px;flex-wrap:wrap}
+  .opt{padding:10px 13px;border:1px solid #e6e8f0;border-radius:11px;background:#fff;font-size:13px;font-weight:600;
+    cursor:pointer;transition:.16s;color:var(--ink-2)}
+  .opt:hover{border-color:var(--indigo)}
+  .opt.sel{border-color:var(--indigo);background:var(--indigo-soft);color:var(--indigo)}
+  input.fld{width:100%;padding:11px 13px;border:1px solid #e6e8f0;border-radius:11px;background:#fff;color:var(--ink);font-family:inherit;font-size:13.5px}
+  input.fld:focus{outline:none;border-color:var(--indigo)}
+  .slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .tr{display:flex;align-items:center;gap:11px;padding:12px;border:1px solid #e6e8f0;border-radius:12px;background:#fff;margin-bottom:9px;cursor:pointer;transition:.16s}
+  .tr:hover,.tr.sel{border-color:var(--indigo);background:var(--indigo-soft)}
+  .tr .av{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--violet),var(--indigo));
+    display:grid;place-items:center;color:#fff;font-family:'Sora';font-weight:800;font-size:15px;flex-shrink:0}
+  .tr .info b{font-family:'Sora';font-size:13.8px;display:block;color:var(--ink)}
+  .tr .info span{font-size:11.5px;color:var(--ink-3)}
+  .tr .rate{margin-inline-start:auto;text-align:end}
+  .tr .rate b{color:#e8a200;font-size:12.5px;font-family:'Sora'}
+  .tr .rate span{display:block;font-size:10.5px;color:var(--ink-3)}
+  .bk-foot{display:flex;justify-content:space-between;gap:10px;margin-top:6px}
+  .mbtn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:12px 18px;border-radius:12px;
+    font-family:'Sora';font-weight:700;font-size:13px;cursor:pointer;border:none;transition:.18s}
+  .mbtn-primary{background:linear-gradient(135deg,var(--indigo),var(--violet));color:#fff}
+  .mbtn-primary:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(79,57,246,.35)}
+  .mbtn-line{background:#fff;border:1px solid #e6e8f0;color:var(--ink-2)}
+  .mbtn[disabled]{opacity:.45;cursor:not-allowed}
+  .succ{width:60px;height:60px;border-radius:50%;background:#e7faf1;color:#1a9d6e;display:grid;place-items:center;margin:4px auto 14px;font-size:28px}
+  .auto-panel{background:#0e1330;border:1px solid #2a2f63;border-radius:14px;padding:16px;margin-top:16px;color:#fff}
+  .auto-panel .ah{font-family:'Sora';font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:#b9a6ff;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+  .auto-panel .live{margin-inline-start:auto;font-size:9.5px;background:#1a9d6e;color:#fff;padding:2px 7px;border-radius:999px;letter-spacing:.05em}
+  .auto-step{display:flex;align-items:center;gap:10px;font-size:12.3px;color:#aab0d8;padding:6px 0;opacity:0;transform:translateX(-7px);transition:.4s}
+  [dir="rtl"] .auto-step{transform:translateX(7px)}
+  .auto-step.in{opacity:1;transform:none;color:#eef0fb}
+  .auto-step .chk{width:19px;height:19px;border-radius:6px;background:rgba(94,240,176,.16);color:#5ef0b0;display:grid;place-items:center;flex-shrink:0;font-size:11px}
+  .auto-note{font-size:10.8px;color:#7e84ad;margin-top:11px;line-height:1.5}
+
+  /* ============================================================
+     SIDE annotations
+     ============================================================ */
+  .side{display:flex;flex-direction:column;gap:16px}
+  .note{border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:18px 20px}
+  .note h4{font-family:'Sora';font-size:14px;font-weight:700;display:flex;align-items:center;gap:9px;margin-bottom:12px;color:var(--txt)}
+  .note h4 .ico{width:24px;height:24px;border-radius:8px;display:grid;place-items:center;font-size:13px;
+    background:linear-gradient(135deg,var(--violet),var(--indigo));color:#fff}
+  .note ul{list-style:none;display:flex;flex-direction:column;gap:9px}
+  .note li{font-size:13px;color:var(--txt-dim);display:flex;gap:10px;align-items:flex-start}
+  .note li::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--violet);margin-top:7px;flex-shrink:0}
+  .note li b{color:var(--txt)}
+  .hint{font-size:12.5px;color:var(--txt-faint);text-align:center}
+  .hint b{color:#bda9ff}
+
+  /* footer */
+  .foot{margin-top:46px;border:1px solid var(--line);border-radius:20px;
+    background:linear-gradient(135deg,var(--panel),rgba(79,57,246,.08));padding:26px 30px;
+    display:flex;justify-content:space-between;align-items:center;gap:22px;flex-wrap:wrap}
+  .foot p{font-size:14px;color:var(--txt-dim);max-width:600px}
+  .foot p b{color:var(--txt)}
+  .foot .contact{font-family:'Sora';font-weight:700;font-size:14.5px;white-space:nowrap;text-align:end}
+  .foot .contact small{display:block;font-family:'Manrope';font-weight:500;font-size:11.5px;color:var(--txt-faint);margin-top:3px}
+  .foot .contact a{color:#bda9ff}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- top bar: signature + language toggle -->
+  <div class="topbar">
+    <div class="brandline">
+      <svg class="mk" width="30" height="30" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+        <path d="M30 12.5A12 12 0 1 0 32 24" stroke="url(#g1)" stroke-width="5" stroke-linecap="round"/>
+        <path d="M14.5 26A7.5 7.5 0 1 1 25 16.5" stroke="url(#g1)" stroke-width="5" stroke-linecap="round"/>
+        <defs><linearGradient id="g1" x1="4" y1="6" x2="36" y2="34" gradientUnits="userSpaceOnUse">
+          <stop stop-color="#7c4dff"/><stop offset="1" stop-color="#4f39f6"/></linearGradient></defs>
+      </svg>
+      <span>WASSLAGO</span>
+    </div>
+    <div class="seg" role="tablist" aria-label="Language">
+      <button data-lang="en" class="on">EN</button>
+      <button data-lang="fr">FR</button>
+      <button data-lang="ar">AR</button>
+    </div>
+  </div>
+
+  <!-- doc header -->
+  <div class="doc-head">
+    <span class="eyebrow"><span class="dot"></span> <span data-i18n="shell_eyebrow">Wasslago · Interactive Mockup</span></span>
+    <h1 class="title" data-i18n-html="shell_h1">The mobile experience — <span>fixed and answered.</span></h1>
+    <p class="lede" data-i18n="shell_lede">The same Wasslago, on a phone — the menu works, an AI assistant qualifies every visitor, and bookings run themselves. Tap around the phone.</p>
+    <p class="by" data-i18n-html="shell_by">Interactive mockup · prepared by <b>Oussama&nbsp;G — OussamaLabs</b></p>
+  </div>
+
+  <!-- ======================= STAGE ======================= -->
+  <div class="stage">
+
+    <!-- ---------- the phone ---------- -->
+    <div class="phone">
+      <div class="notch"></div>
+      <div class="screen" id="screen">
+        <div class="statusbar"><span>9:41</span><span>wasslago.com</span></div>
+
+        <div class="pscroll">
+          <!-- white header -->
+          <div class="pheader">
+            <div class="plogo">
+              <svg class="mk" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+                <path d="M30 12.5A12 12 0 1 0 32 24" stroke="url(#g2)" stroke-width="5" stroke-linecap="round"/>
+                <path d="M14.5 26A7.5 7.5 0 1 1 25 16.5" stroke="url(#g2)" stroke-width="5" stroke-linecap="round"/>
+                <defs><linearGradient id="g2" x1="4" y1="6" x2="36" y2="34" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#7c4dff"/><stop offset="1" stop-color="#4f39f6"/></linearGradient></defs>
+              </svg>
+              <span class="wm">WASSLAGO</span>
+            </div>
+            <button class="pburger" id="pburger" aria-label="Open menu"><span></span><span></span><span></span></button>
+          </div>
+
+          <!-- purple hero -->
+          <div class="phero">
+            <span class="pbadge"><b data-i18n="badge_new">New</b><span data-i18n="badge_ai">Powered by AI</span></span>
+            <h2 data-i18n="hero_h1">Your Legal &amp; Translation Experts, At Your Service.</h2>
+            <p data-i18n="hero_sub">Verified professionals ready to handle your request in minutes.</p>
+            <div class="phero-cta">
+              <a class="pbtn pbtn-white" href="#"><span data-i18n="cta_start">Start for free</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
+              <button class="pbtn pbtn-glass" data-book>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+                <span data-i18n="cta_find">Find a Translator</span></button>
+            </div>
+            <p class="ptag" data-i18n-html="tagline">Live the Growth, Enjoy the <u>Journey</u></p>
+          </div>
+
+          <!-- why strip -->
+          <div class="pwhy">
+            <div class="wt" data-i18n="why_title">Why Wasslago</div>
+            <div class="pfeat"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12l2 2 4-4"/><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg></span><div><b data-i18n="f1">Verified Professionals</b><span data-i18n="f1d">Identity-verified translators.</span></div></div>
+            <div class="pfeat"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="6"/><path d="M9 14l-2 8 5-3 5 3-2-8"/></svg></span><div><b data-i18n="f2">Official &amp; Stamped</b><span data-i18n="f2d">Recognized by institutions.</span></div></div>
+            <div class="pfeat"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg></span><div><b data-i18n="f3">Secure Local Payments</b><span data-i18n="f3d">Pay in DZD via CIB / Edahabia.</span></div></div>
+          </div>
+          <div class="ptrust" data-i18n-html="ptrust">Trusted by <b>2,000+</b> users · <b>15,725+</b> 5-star reviews</div>
+        </div>
+
+        <!-- nav drawer (the fix) -->
+        <div class="pscrim" id="pscrim"></div>
+        <aside class="pdrawer" id="pdrawer">
+          <div class="pdh"><b data-i18n="menu">Menu</b><button class="pclose" id="pdclose">×</button></div>
+          <div class="pnav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg><span data-i18n="nav_adv">Advantages</span></div>
+          <div class="pnav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 010 18"/></svg><span data-i18n="nav_feat">Features</span></div>
+          <div class="pnav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg><span data-i18n="nav_join">Join</span></div>
+          <div class="pnav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 015.8 1c0 2-3 2.5-3 2.5"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span data-i18n="nav_faq">FAQ</span></div>
+          <div class="dv"></div>
+          <div class="pmenu-cta">
+            <button class="pbtn" style="background:linear-gradient(135deg,var(--indigo),var(--violet));color:#fff" data-book>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+              <span data-i18n="cta_find">Find a Translator</span></button>
+            <a class="pbtn pbtn-glass" style="border-color:var(--indigo);color:var(--indigo)" href="#">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>
+              <span data-i18n="become">Become a Translator</span></a>
+          </div>
+        </aside>
+
+        <!-- chat fab -->
+        <button class="pfab" id="pfab" aria-label="Open chat">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.4 8.4 0 01-9 8.4 9 9 0 01-3.6-.7L3 21l1.8-5.4A8.4 8.4 0 1121 11.5z"/></svg>
+          <span class="nb">1</span>
+        </button>
+
+        <!-- chat overlay -->
+        <div class="overlay" id="chatOverlay">
+          <div class="chat-head">
+            <div class="av">W</div>
+            <div class="ht"><b>Wasslago</b><span data-i18n="chat_status">Online · replies instantly</span></div>
+            <button class="x" id="chatClose">×</button>
+          </div>
+          <div class="chat-body" id="chatBody"></div>
+          <div class="chat-powered" id="chatPowered" data-i18n="chat_powered">Secure &amp; private · replies in seconds</div>
+          <div class="chat-foot">
+            <input id="chatInput" type="text" data-i18n-ph="chat_input_ph" placeholder="Type your message…" autocomplete="off">
+            <button id="chatSend" aria-label="Send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg></button>
+          </div>
+        </div>
+
+        <!-- booking overlay -->
+        <div class="overlay" id="bookOverlay">
+          <div class="bk-head">
+            <div class="t"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--indigo)" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg> <span data-i18n="book_title">Find a Translator</span></div>
+            <button class="x" id="bookClose">×</button>
+          </div>
+          <div class="bk-body" id="bookBody"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ---------- side annotations ---------- -->
+    <div class="side">
+      <div class="note">
+        <h4><span class="ico">✦</span> <span data-i18n="note_title">What this mockup shows</span></h4>
+        <ul>
+          <li data-i18n-html="note_1"><b>The menu works.</b> A hamburger that opens both CTAs — the flaw from the email, fixed.</li>
+          <li data-i18n-html="note_2"><b>The front door is answered.</b> A live AI assistant qualifies clients & translators 24/7.</li>
+          <li data-i18n-html="note_3"><b>Coordination is automatic.</b> A booking fires off matching, email, calendar & translator alerts on its own.</li>
+        </ul>
+      </div>
+      <p class="hint" data-i18n="hint">Tap the menu, the chat bubble, or “Find a Translator” on the phone →</p>
+    </div>
+  </div>
+
+  <!-- footer -->
+  <div class="foot">
+    <p data-i18n-html="foot_text"><b>This is the front door fixed — and the work behind it, automated.</b> The chat is wired to a live n8n + Anthropic workflow; the booking triggers a real automation. Happy to walk you through making it live on Wasslago.</p>
+    <div class="contact">Oussama&nbsp;G<small>OussamaLabs · <a href="tel:+213659866517">+213&nbsp;659&nbsp;86&nbsp;65&nbsp;17</a></small></div>
+  </div>
+
+</div>
+
+<script>
+/* ================================================================
+   CONFIG
+   ================================================================ */
+const CONFIG = {
+  USE_API: true,
+  // Live assistant endpoint. If it's down/erroring, the page answers from its own knowledge.
+  CHAT_URL: 'https://oussama19.app.n8n.cloud/webhook/wasslago-chat/chat',
+  // Booking endpoint — fires the automation on confirmation.
+  BOOKING_URL: 'https://oussama19.app.n8n.cloud/webhook/wasslago-booking',
+  CONTACT: { name:'OussamaLabs', phone:'+213 659 86 65 17' }
+};
+
+/* ================================================================
+   I18N
+   ================================================================ */
+const I18N = {
+  en:{
+    shell_eyebrow:"Wasslago · Interactive Mockup",
+    shell_h1:"The mobile experience — <span>fixed and answered.</span>",
+    shell_lede:"The same Wasslago, on a phone — the menu works, an AI assistant qualifies every visitor, and bookings run themselves. Tap around the phone.",
+    shell_by:"Interactive mockup · prepared by <b>Oussama&nbsp;G — OussamaLabs</b>",
+    badge_new:"New", badge_ai:"Powered by AI",
+    hero_h1:"Your Legal & Translation Experts, At Your Service.",
+    hero_sub:"Verified professionals ready to handle your request in minutes.",
+    cta_start:"Start for free", cta_find:"Find a Translator", become:"Become a Translator",
+    tagline:"Live the Growth, Enjoy the <u>Journey</u>",
+    why_title:"Why Wasslago",
+    f1:"Verified Professionals", f1d:"Identity-verified translators.",
+    f2:"Official & Stamped", f2d:"Recognized by institutions.",
+    f3:"Secure Local Payments", f3d:"Pay in DZD via CIB / Edahabia.",
+    ptrust:"Trusted by <b>2,000+</b> users · <b>15,725+</b> 5-star reviews",
+    menu:"Menu", nav_adv:"Advantages", nav_feat:"Features", nav_join:"Join", nav_faq:"FAQ",
+    chat_status:"Online · replies instantly", chat_input_ph:"Type your message…",
+    chat_greet:"👋 Welcome to <b>Wasslago</b>! How can I help — do you need a translation, or are you a translator?",
+    q_need:"I need a translation", q_become:"I'm a translator", q_cost:"How much does it cost?",
+    sc_pair:"Great — which languages do you need?", sc_doc:"Perfect. What type of document is it?",
+    sc_urgency:"And how urgent is it?", sc_standard:"Standard (a few days)", sc_urgent:"Urgent (< 24h)",
+    sc_matching:"Got it — pricing is by word count with an instant quote, no hidden fees. Matching you with a verified translator now…",
+    lead_captured:"✓ Lead captured → routed to booking",
+    sc_open:"I'll open the booking flow so you can pick your translator and a time. One tap →",
+    q_open_booking:"📅 Open booking", q_else:"Ask something else",
+    tr_intro:"We're growing our network — you keep <b>95%</b> with guaranteed payments. Which language pairs do you work with?",
+    tr_spec:"And your main specialization?", tr_contact:"Last thing — your name & email so the team can reach you:",
+    tr_done:"Thank you! 🎉 We've logged your details. The Wasslago team will be in touch shortly.",
+    q_signup:"Complete sign-up →",
+    chat_powered:"Secure & private · replies in seconds",
+    kb_cost:"Prices start at <b>0.30 DZD per word</b> for standard documents. You get an instant quote the moment you upload your file — no hidden fees.",
+    kb_official:"Yes — your translation is done by a <b>certified translator</b>, delivered officially stamped and recognized by institutions, sent to you digitally.",
+    kb_time:"Most documents are ready in <b>days, not weeks</b> — many certified translations within 24 hours. Urgent options are available.",
+    kb_languages:"We cover <b>Arabic, French and English</b> — certificates, legal, technical, academic and general documents.",
+    kb_communicate:"Yes — you chat <b>directly with your translator</b>, share files and track progress in real time.",
+    kb_pay:"You pay securely in <b>DZD</b> with your <b>CIB or Edahabia</b> card via Chargily.",
+    book_title:"Find a Translator", bk_lang:"Which languages?", bk_doc:"Type of document",
+    bk_match:"Match me →", bk_back:"← Back", bk_pick:"Pick a time →", bk_slot:"Preferred slot with",
+    bk_email:"Your email (for confirmation)", bk_confirm:"Confirm booking",
+    bk_matchintro:"3 verified translators match",
+    bk_pick_one:"Pick one:", bk_done:"Booked — confirmation sent",
+    bk_done_sub:"will handle your {doc} translation. Slot: {slot}.",
+    auto_title:"What just happened automatically", auto_live:"LIVE",
+    a1:"Client request logged & quote generated", a2:"Matched to translator", a3:"Confirmation email queued to client",
+    a4:"Calendar invite created", a5:"Translator notified & brief shared",
+    auto_note:"Matching, the confirmation email, the calendar invite and the translator alert all run automatically — no one on the team lifts a finger.",
+    auto_note_live:"✓ Done for real — the confirmation email and calendar invite were just sent automatically.",
+    close:"Close", done:"Done", docs:["Certificate","Legal","Technical","Academic","General"],
+    note_title:"What this mockup shows",
+    note_1:"<b>The menu works.</b> A hamburger that opens both CTAs — the flaw from the email, fixed.",
+    note_2:"<b>The front door is answered.</b> A live AI assistant qualifies clients & translators 24/7.",
+    note_3:"<b>Coordination is automatic.</b> A booking fires off matching, email, calendar & translator alerts on its own.",
+    hint:"Tap the menu, the chat bubble, or “Find a Translator” on the phone →",
+    foot_text:"<b>The front door fixed — and the work behind it, automated.</b> The assistant answers visitors 24/7, and every booking runs itself: matching, confirmation, calendar and translator alerts. Happy to walk you through making it live on Wasslago."
+  },
+  fr:{
+    shell_eyebrow:"Wasslago · Maquette interactive",
+    shell_h1:"L'expérience mobile — <span>réparée et augmentée.</span>",
+    shell_lede:"Le même Wasslago, sur mobile — le menu fonctionne, un assistant IA qualifie chaque visiteur, et les réservations se gèrent toutes seules. Explorez le téléphone.",
+    shell_by:"Maquette interactive · préparée par <b>Oussama&nbsp;G — OussamaLabs</b>",
+    badge_new:"Nouveau", badge_ai:"Alimenté par l'IA",
+    hero_h1:"Vos Experts Juridiques et de Traduction, À Votre Service.",
+    hero_sub:"Des professionnels vérifiés prêts à traiter votre demande en quelques minutes.",
+    cta_start:"Commencez gratuitement", cta_find:"Trouver un traducteur", become:"Devenir traducteur",
+    tagline:"Vivez la Croissance, Profitez du <u>Voyage</u>",
+    why_title:"Pourquoi Wasslago",
+    f1:"Professionnels vérifiés", f1d:"Traducteurs à identité vérifiée.",
+    f2:"Officiel & tamponné", f2d:"Reconnu par les institutions.",
+    f3:"Paiements locaux sécurisés", f3d:"Payez en DZD via CIB / Edahabia.",
+    ptrust:"Adopté par <b>2 000+</b> utilisateurs · <b>15 725+</b> avis 5 étoiles",
+    menu:"Menu", nav_adv:"Avantages", nav_feat:"Fonctionnalités", nav_join:"Rejoindre", nav_faq:"FAQ",
+    chat_status:"En ligne · répond instantanément", chat_input_ph:"Écrivez votre message…",
+    chat_greet:"👋 Bienvenue sur <b>Wasslago</b> ! Comment puis-je aider — besoin d'une traduction, ou êtes-vous traducteur ?",
+    q_need:"J'ai besoin d'une traduction", q_become:"Je suis traducteur", q_cost:"Combien ça coûte ?",
+    sc_pair:"Très bien — quelles langues vous faut-il ?", sc_doc:"Parfait. Quel type de document ?",
+    sc_urgency:"Et c'est urgent ?", sc_standard:"Standard (quelques jours)", sc_urgent:"Urgent (< 24h)",
+    sc_matching:"Compris — le prix se base sur le nombre de mots, devis instantané, sans frais cachés. Je vous mets en relation avec un traducteur vérifié…",
+    lead_captured:"✓ Demande enregistrée → réservation",
+    sc_open:"J'ouvre la réservation pour choisir votre traducteur et un horaire. Un seul clic →",
+    q_open_booking:"📅 Ouvrir la réservation", q_else:"Autre question",
+    tr_intro:"Notre réseau grandit — vous gardez <b>95%</b> avec paiements garantis. Quelles paires de langues maîtrisez-vous ?",
+    tr_spec:"Et votre spécialisation principale ?", tr_contact:"Dernière chose — vos nom et e-mail pour vous recontacter :",
+    tr_done:"Merci ! 🎉 Vos informations sont enregistrées. L'équipe Wasslago vous contactera bientôt.",
+    q_signup:"Finaliser l'inscription →",
+    chat_powered:"Sécurisé & privé · réponses en quelques secondes",
+    kb_cost:"Les prix commencent à <b>0,30 DZD par mot</b> pour les documents standard. Vous obtenez un devis instantané dès que vous téléchargez votre fichier — sans frais cachés.",
+    kb_official:"Oui — votre traduction est réalisée par un <b>traducteur certifié</b>, livrée officiellement tamponnée et reconnue par les institutions, envoyée numériquement.",
+    kb_time:"La plupart des documents sont prêts en <b>quelques jours, pas des semaines</b> — souvent en moins de 24 h. Des options urgentes sont disponibles.",
+    kb_languages:"Nous couvrons l'<b>arabe, le français et l'anglais</b> — certificats, juridique, technique, académique et général.",
+    kb_communicate:"Oui — vous discutez <b>directement avec votre traducteur</b>, partagez des fichiers et suivez l'avancement en temps réel.",
+    kb_pay:"Vous payez en toute sécurité en <b>DZD</b> avec votre carte <b>CIB ou Edahabia</b> via Chargily.",
+    book_title:"Trouver un traducteur", bk_lang:"Quelles langues ?", bk_doc:"Type de document",
+    bk_match:"Trouvez-moi →", bk_back:"← Retour", bk_pick:"Choisir un horaire →", bk_slot:"Créneau préféré avec",
+    bk_email:"Votre e-mail (pour confirmation)", bk_confirm:"Confirmer la réservation",
+    bk_matchintro:"3 traducteurs vérifiés correspondent",
+    bk_pick_one:"Choisissez-en un :", bk_done:"Réservé — confirmation envoyée",
+    bk_done_sub:"s'occupera de votre traduction {doc}. Créneau : {slot}.",
+    auto_title:"Ce qui vient de se passer automatiquement", auto_live:"EN DIRECT",
+    a1:"Demande enregistrée & devis généré", a2:"Mise en relation avec le traducteur", a3:"E-mail de confirmation au client",
+    a4:"Invitation agenda créée", a5:"Traducteur notifié & briefé",
+    auto_note:"La mise en relation, l'e-mail de confirmation, l'invitation agenda et l'alerte traducteur se font automatiquement — sans intervention de l'équipe.",
+    auto_note_live:"✓ Fait pour de vrai — l'e-mail de confirmation et l'invitation agenda viennent d'être envoyés automatiquement.",
+    close:"Fermer", done:"Terminé", docs:["Certificat","Juridique","Technique","Académique","Général"],
+    note_title:"Ce que montre cette maquette",
+    note_1:"<b>Le menu fonctionne.</b> Un menu qui ouvre les deux CTA — le défaut de l'e-mail, corrigé.",
+    note_2:"<b>La porte d'entrée répond.</b> Un assistant IA qualifie clients & traducteurs 24h/24.",
+    note_3:"<b>La coordination est automatique.</b> Une réservation déclenche seule le matching, l'e-mail, l'agenda et l'alerte traducteur.",
+    hint:"Touchez le menu, la bulle de chat, ou « Trouver un traducteur » sur le téléphone →",
+    foot_text:"<b>La porte d'entrée réparée — et le travail derrière, automatisé.</b> L'assistant répond aux visiteurs 24h/24, et chaque réservation se gère seule : mise en relation, confirmation, agenda et alertes traducteur. Ravi de vous montrer comment le mettre en ligne sur Wasslago."
+  },
+  ar:{
+    shell_eyebrow:"Wasslago · نموذج تفاعلي",
+    shell_h1:"تجربة الهاتف — <span>مُصلَحة ومُعزَّزة.</span>",
+    shell_lede:"نفس Wasslago، على الهاتف — القائمة تعمل، ومساعد ذكاء اصطناعي يؤهّل كل زائر، والحجوزات تُدار تلقائيًا. جرّب الهاتف.",
+    shell_by:"نموذج تفاعلي · من إعداد <b>أسامة ج — OussamaLabs</b>",
+    badge_new:"جديد", badge_ai:"مدعوم بالذكاء الاصطناعي",
+    hero_h1:"خبراؤك القانونيون وخبراء الترجمة، في خدمتك.",
+    hero_sub:"محترفون موثوقون جاهزون لمعالجة طلبك خلال دقائق.",
+    cta_start:"ابدأ مجانًا", cta_find:"ابحث عن مترجم", become:"كن مترجمًا",
+    tagline:"عِش النمو، واستمتع <u>بالرحلة</u>",
+    why_title:"لماذا Wasslago",
+    f1:"محترفون موثوقون", f1d:"مترجمون موثَّقو الهوية.",
+    f2:"رسمي ومختوم", f2d:"معترف به من المؤسسات.",
+    f3:"مدفوعات محلية آمنة", f3d:"ادفع بالدينار عبر CIB / الذهبية.",
+    ptrust:"موثوق من <b>+2,000</b> مستخدم · <b>+15,725</b> تقييم 5 نجوم",
+    menu:"القائمة", nav_adv:"المزايا", nav_feat:"الميزات", nav_join:"انضم", nav_faq:"الأسئلة",
+    chat_status:"متصل · يرد فورًا", chat_input_ph:"اكتب رسالتك…",
+    chat_greet:"👋 مرحبًا بك في <b>Wasslago</b>! كيف أساعدك — هل تحتاج ترجمة، أم أنت مترجم؟",
+    q_need:"أحتاج إلى ترجمة", q_become:"أنا مترجم", q_cost:"كم التكلفة؟",
+    sc_pair:"رائع — ما اللغات التي تحتاجها؟", sc_doc:"ممتاز. ما نوع المستند؟",
+    sc_urgency:"وما مدى الاستعجال؟", sc_standard:"عادي (بضعة أيام)", sc_urgent:"عاجل (< 24 ساعة)",
+    sc_matching:"تمام — التسعير حسب عدد الكلمات مع عرض فوري وبدون رسوم خفية. أُطابقك الآن مع مترجم موثوق…",
+    lead_captured:"✓ تم تسجيل الطلب → التوجيه للحجز",
+    sc_open:"سأفتح نموذج الحجز لاختيار المترجم والوقت. بنقرة واحدة →",
+    q_open_booking:"📅 افتح الحجز", q_else:"سؤال آخر",
+    tr_intro:"شبكتنا تتوسّع — تحتفظ بـ <b>95%</b> مع مدفوعات مضمونة. ما أزواج اللغات التي تعمل بها؟",
+    tr_spec:"وما تخصصك الرئيسي؟", tr_contact:"أخيرًا — اسمك وبريدك ليتواصل معك الفريق:",
+    tr_done:"شكرًا! 🎉 سجّلنا بياناتك. سيتواصل معك فريق Wasslago قريبًا.",
+    q_signup:"أكمل التسجيل →",
+    chat_powered:"آمن وخاص · ردود خلال ثوانٍ",
+    kb_cost:"تبدأ الأسعار من <b>0.30 دج للكلمة</b> للمستندات العادية. تحصل على عرض سعر فوري بمجرد رفع ملفك — دون رسوم خفية.",
+    kb_official:"نعم — تتم ترجمتك على يد <b>مترجم معتمد</b>، وتُسلَّم رسميًا مختومة ومعترفًا بها من المؤسسات، وتُرسل إليك رقميًا.",
+    kb_time:"تكون معظم المستندات جاهزة خلال <b>أيام لا أسابيع</b> — وكثير منها خلال 24 ساعة. تتوفر خيارات عاجلة.",
+    kb_languages:"نغطي <b>العربية والفرنسية والإنجليزية</b> — شهادات، قانوني، تقني، أكاديمي وعام.",
+    kb_communicate:"نعم — تتواصل <b>مباشرةً مع مترجمك</b>، وتشارك الملفات وتتابع التقدّم لحظيًا.",
+    kb_pay:"تدفع بأمان بالـ<b>دينار</b> عبر بطاقة <b>CIB أو الذهبية</b> من خلال Chargily.",
+    book_title:"ابحث عن مترجم", bk_lang:"أي لغات؟", bk_doc:"نوع المستند",
+    bk_match:"طابِقني ←", bk_back:"→ رجوع", bk_pick:"اختر وقتًا ←", bk_slot:"الموعد المفضّل مع",
+    bk_email:"بريدك الإلكتروني (للتأكيد)", bk_confirm:"تأكيد الحجز",
+    bk_matchintro:"3 مترجمين موثوقين مناسبين",
+    bk_pick_one:"اختر واحدًا:", bk_done:"تم الحجز — أُرسل التأكيد",
+    bk_done_sub:"سيتولى ترجمة {doc} الخاصة بك. الموعد: {slot}.",
+    auto_title:"ما حدث تلقائيًا", auto_live:"مباشر",
+    a1:"تسجيل الطلب وإنشاء عرض السعر", a2:"المطابقة مع المترجم", a3:"إرسال بريد تأكيد للعميل",
+    a4:"إنشاء دعوة في التقويم", a5:"إشعار المترجم ومشاركة التفاصيل",
+    auto_note:"المطابقة وبريد التأكيد ودعوة التقويم وتنبيه المترجم تتم كلها تلقائيًا — دون أي تدخل من الفريق.",
+    auto_note_live:"✓ تم فعليًا — أُرسل بريد التأكيد ودعوة التقويم تلقائيًا للتو.",
+    close:"إغلاق", done:"تم", docs:["شهادة","قانوني","تقني","أكاديمي","عام"],
+    note_title:"ما يعرضه هذا النموذج",
+    note_1:"<b>القائمة تعمل.</b> زر قائمة يفتح كلا الإجراءين — الخلل في البريد، مُصلَح.",
+    note_2:"<b>الباب الأمامي مُجاب.</b> مساعد ذكاء اصطناعي يؤهّل العملاء والمترجمين على مدار الساعة.",
+    note_3:"<b>التنسيق تلقائي.</b> الحجز يُطلق المطابقة والبريد والتقويم وتنبيه المترجم وحده.",
+    hint:"← المس القائمة أو فقاعة المحادثة أو «ابحث عن مترجم» على الهاتف",
+    foot_text:"<b>الباب الأمامي مُصلَح — والعمل خلفه مُؤتمت.</b> المساعد يرد على الزوار على مدار الساعة، وكل حجز يُدار تلقائيًا: المطابقة والتأكيد والتقويم وتنبيه المترجم. يسعدني أن أوضح لك كيف نجعله مباشرًا على Wasslago."
+  }
+};
+
+let LANG = 'en';
+const t = (k) => (I18N[LANG] && I18N[LANG][k] != null) ? I18N[LANG][k] : (I18N.en[k] != null ? I18N.en[k] : k);
+
+function applyLang(lang){
+  LANG = lang;
+  const rtl = lang === 'ar';
+  document.documentElement.lang = lang;
+  document.documentElement.dir = rtl ? 'rtl' : 'ltr';
+  document.querySelectorAll('[data-i18n]').forEach(el=>{el.textContent = t(el.dataset.i18n)});
+  document.querySelectorAll('[data-i18n-html]').forEach(el=>{el.innerHTML = t(el.dataset.i18nHtml)});
+  document.querySelectorAll('[data-i18n-ph]').forEach(el=>{el.placeholder = t(el.dataset.i18nPh)});
+  document.querySelectorAll('.seg button').forEach(b=>b.classList.toggle('on', b.dataset.lang===lang));
+}
+document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>applyLang(b.dataset.lang)));
+applyLang('en');
+
+/* ================================================================
+   NAV DRAWER (the fix)
+   ================================================================ */
+const pburger=document.getElementById('pburger'),pdrawer=document.getElementById('pdrawer'),pscrim=document.getElementById('pscrim');
+const openDrawer=()=>{pdrawer.classList.add('open');pscrim.classList.add('show');pburger.classList.add('open')};
+const closeDrawer=()=>{pdrawer.classList.remove('open');pscrim.classList.remove('show');pburger.classList.remove('open')};
+pburger.addEventListener('click',()=>pdrawer.classList.contains('open')?closeDrawer():openDrawer());
+pscrim.addEventListener('click',closeDrawer);
+document.getElementById('pdclose').addEventListener('click',closeDrawer);
+
+/* ================================================================
+   shared backend POST (booking automation)
+   ================================================================ */
+async function postBooking(payload){
+  if(!CONFIG.BOOKING_URL){return {live:false}}
+  try{
+    // text/plain = a "simple" request: no CORS preflight, so the call always reaches the endpoint.
+    const r=await fetch(CONFIG.BOOKING_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify(payload)});
+    if(!r.ok) throw new Error('status '+r.status);
+    let data={}; try{data=await r.json()}catch(e){}
+    return {live:true, ...data};
+  }catch(e){console.warn('booking endpoint unreachable (continuing):',e);return {live:false}}
+}
+
+/* ================================================================
+   BOOKING FLOW (inside the phone)
+   ================================================================ */
+const Booking = (() => {
+  const overlay=document.getElementById('bookOverlay'),body=document.getElementById('bookBody');
+  let state={};
+  const TR=[
+    {id:1,name:'Amina K.',init:'AK',langs:'AR ↔ FR',spec:{en:'Legal & certificates',fr:'Juridique & certificats',ar:'قانوني وشهادات'},rate:'4.9',jobs:'320+'},
+    {id:2,name:'Yacine B.',init:'YB',langs:'AR ↔ EN',spec:{en:'Technical & academic',fr:'Technique & académique',ar:'تقني وأكاديمي'},rate:'4.8',jobs:'210+'},
+    {id:3,name:'Salima R.',init:'SR',langs:'FR ↔ EN',spec:{en:'Business & general',fr:'Affaires & général',ar:'أعمال وعام'},rate:'5.0',jobs:'150+'}
+  ];
+  const SLOTS=['Today 14:00','Today 16:30','Tomorrow 09:00','Tomorrow 11:30','Wed 10:00','Wed 15:00'];
+
+  function open(prefill){state={pair:null,doc:null,slot:null,translator:null,email:'demo@wasslago.com'};if(prefill)Object.assign(state,prefill);overlay.classList.add('open');render(1)}
+  function close(){overlay.classList.remove('open')}
+  function bar(n){return `<div class="sbar">${[1,2,3,4].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</div>`}
+
+  function render(step){
+    if(step===1) body.innerHTML = bar(1)+`
+      <div class="field"><label>${t('bk_lang')}</label><div class="opts" data-group="pair">
+        ${['AR → FR','AR → EN','FR → AR','FR → EN','EN → AR','EN → FR'].map(p=>`<div class="opt ${state.pair===p?'sel':''}" data-val="${p}">${p}</div>`).join('')}</div></div>
+      <div class="field"><label>${t('bk_doc')}</label><div class="opts" data-group="doc">
+        ${t('docs').map((d,i)=>`<div class="opt ${state.docIdx===i?'sel':''}" data-val="${i}" data-docidx>${d}</div>`).join('')}</div></div>
+      <div class="bk-foot"><span></span><button class="mbtn mbtn-primary" id="bk-next" ${state.pair&&state.docIdx!=null?'':'disabled'}>${t('bk_match')}</button></div>`;
+
+    if(step===2) body.innerHTML = bar(2)+`
+      <p style="font-size:12.5px;color:var(--ink-2);margin-bottom:14px">${t('bk_matchintro')} <b style="color:var(--indigo)">${state.pair} · ${t('docs')[state.docIdx]}</b>. ${t('bk_pick_one')}</p>
+      ${TR.map(tr=>`<div class="tr ${state.translator&&state.translator.id===tr.id?'sel':''}" data-tr="${tr.id}">
+        <span class="av">${tr.init}</span>
+        <div class="info"><b>${tr.name}</b><span>${tr.langs} · ${tr.spec[LANG]||tr.spec.en} · ${tr.jobs}</span></div>
+        <div class="rate"><b>★ ${tr.rate}</b><span>verified</span></div></div>`).join('')}
+      <div class="bk-foot"><button class="mbtn mbtn-line" onclick="Booking._go(1)">${t('bk_back')}</button>
+        <button class="mbtn mbtn-primary" id="bk-next" ${state.translator?'':'disabled'}>${t('bk_pick')}</button></div>`;
+
+    if(step===3) body.innerHTML = bar(3)+`
+      <div class="field"><label>${t('bk_slot')} ${state.translator.name}</label>
+        <div class="slots" data-group="slot">${SLOTS.map(s=>`<div class="opt ${state.slot===s?'sel':''}" data-val="${s}" style="text-align:center">${s}</div>`).join('')}</div></div>
+      <div class="field"><label>${t('bk_email')}</label><input class="fld" id="bk-email" type="email" value="${state.email}"></div>
+      <div class="bk-foot"><button class="mbtn mbtn-line" onclick="Booking._go(2)">${t('bk_back')}</button>
+        <button class="mbtn mbtn-primary" id="bk-next" ${state.slot?'':'disabled'}>${t('bk_confirm')}</button></div>`;
+
+    if(step===4){
+      const doc=t('docs')[state.docIdx];
+      const sub=t('bk_done_sub').replace('{doc}',doc).replace('{slot}',state.slot);
+      body.innerHTML = bar(4)+`
+        <div style="text-align:center;padding:4px 0">
+          <div class="succ">✓</div>
+          <h3 style="font-size:18px;margin-bottom:7px;color:var(--ink)">${t('bk_done')}</h3>
+          <p style="font-size:12.8px;color:var(--ink-2);max-width:280px;margin:0 auto"><b>${state.translator.name}</b> (${state.translator.langs}) ${sub}</p>
+        </div>
+        <div class="auto-panel">
+          <div class="ah">⚙️ ${t('auto_title')} <span class="live" id="liveBadge" style="display:none">${t('auto_live')}</span></div>
+          <div class="auto-step"><span class="chk">✓</span> ${t('a1')}</div>
+          <div class="auto-step"><span class="chk">✓</span> ${t('a2')} (${state.translator.name}, ${state.translator.langs})</div>
+          <div class="auto-step"><span class="chk">✓</span> ${t('a3')}</div>
+          <div class="auto-step"><span class="chk">✓</span> ${t('a4')} — ${state.slot}</div>
+          <div class="auto-step"><span class="chk">✓</span> ${t('a5')}</div>
+          <p class="auto-note" id="autoNote">${t('auto_note')}</p>
+        </div>
+        <div class="bk-foot"><button class="mbtn mbtn-line" onclick="Booking.close()">${t('close')}</button>
+          <button class="mbtn mbtn-primary" onclick="Booking.close()">${t('done')}</button></div>`;
+      // fire the real automation
+      postBooking({
+        event:'booking_confirmed', clientEmail:state.email, pair:state.pair, document:doc,
+        slot:state.slot, translatorName:state.translator.name, translatorLangs:state.translator.langs
+      }).then(res=>{
+        if(res && res.live){
+          const lb=document.getElementById('liveBadge'); if(lb)lb.style.display='inline-block';
+          const nt=document.getElementById('autoNote'); if(nt)nt.textContent=t('auto_note_live');
+        }
+      });
+      const steps=body.querySelectorAll('.auto-step');
+      steps.forEach((s,i)=>setTimeout(()=>s.classList.add('in'),300+i*520));
+    }
+    bind(step);
+  }
+  function bind(step){
+    body.querySelectorAll('.opt').forEach(o=>o.addEventListener('click',()=>{
+      const group=o.closest('[data-group]').dataset.group;
+      if(o.hasAttribute('data-docidx')) state.docIdx=+o.dataset.val;
+      else state[group]=o.dataset.val;
+      render(step);
+    }));
+    body.querySelectorAll('[data-tr]').forEach(el=>el.addEventListener('click',()=>{state.translator=TR.find(x=>x.id==el.dataset.tr);render(2)}));
+    const nxt=body.querySelector('#bk-next');
+    if(nxt) nxt.addEventListener('click',()=>{
+      if(step===1&&state.pair&&state.docIdx!=null)render(2);
+      else if(step===2&&state.translator)render(3);
+      else if(step===3&&state.slot){const e=body.querySelector('#bk-email');if(e)state.email=e.value||state.email;render(4)}
+    });
+  }
+  function _go(s){render(s)}
+  return {open,close,_go};
+})();
+document.querySelectorAll('[data-book]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();closeDrawer();Chat.hide();Booking.open()}));
+document.getElementById('bookClose').addEventListener('click',Booking.close);
+
+/* ================================================================
+   CHATBOT (inside the phone) — live n8n, scripted fallback
+   ================================================================ */
+const Chat = (() => {
+  const fab=document.getElementById('pfab'),overlay=document.getElementById('chatOverlay'),
+        bodyEl=document.getElementById('chatBody'),input=document.getElementById('chatInput'),
+        send=document.getElementById('chatSend'),close=document.getElementById('chatClose');
+  let opened=false, pendingText=null, lead={};
+
+  function show(){overlay.classList.add('open');fab.classList.add('hide');if(!opened){opened=true;greet()}setTimeout(()=>input.focus(),300)}
+  function hide(){overlay.classList.remove('open');fab.classList.remove('hide')}
+  fab.addEventListener('click',show);close.addEventListener('click',hide);
+
+  const scroll=()=>{bodyEl.scrollTop=bodyEl.scrollHeight};
+  function bot(html){const d=document.createElement('div');d.className='msg bot';d.innerHTML=html;bodyEl.appendChild(d);scroll()}
+  function user(txt){const d=document.createElement('div');d.className='msg user';d.textContent=txt;bodyEl.appendChild(d);scroll()}
+  function sys(txt){const d=document.createElement('div');d.className='sys-line';d.textContent=txt;bodyEl.appendChild(d);scroll()}
+  function quick(opts){const w=document.createElement('div');w.className='quick';opts.forEach(o=>{const b=document.createElement('button');b.textContent=o.label;b.onclick=()=>{w.remove();user(o.label);o.act()};w.appendChild(b)});bodyEl.appendChild(w);scroll()}
+  function typing(){const d=document.createElement('div');d.className='typing';d.id='typing';d.innerHTML='<i></i><i></i><i></i>';bodyEl.appendChild(d);scroll();return d}
+  function stopTyping(){const x=document.getElementById('typing');if(x)x.remove()}
+  function botAfter(html,delay,then){typing();setTimeout(()=>{stopTyping();bot(html);if(then)then()},delay||700)}
+
+  function greet(){botAfter(t('chat_greet'),600,menu)}
+  function menu(){quick([{label:t('q_need'),act:startClient},{label:t('q_become'),act:startTranslator},{label:t('q_cost'),act:()=>answer('kb_cost')}])}
+
+  /* CLIENT */
+  function startClient(){lead={type:'client'};botAfter(t('sc_pair'),650,()=>{
+    quick([{label:'AR → FR',act:()=>setPair('AR → FR')},{label:'AR → EN',act:()=>setPair('AR → EN')},{label:'FR → EN',act:()=>setPair('FR → EN')}]);
+  })}
+  function setPair(p){lead.pair=p;botAfter(t('sc_doc'),600,()=>{
+    quick(t('docs').map((d,i)=>({label:d,act:()=>setDoc(i)})));
+  })}
+  function setDoc(i){lead.docIdx=i;botAfter(t('sc_urgency'),550,()=>{
+    quick([{label:t('sc_standard'),act:()=>finishClient('standard')},{label:t('sc_urgent'),act:()=>finishClient('urgent')}]);
+  })}
+  function finishClient(u){lead.urgency=u;botAfter(t('sc_matching'),800,()=>{
+    sys(t('lead_captured'));
+    botAfter(t('sc_open'),650,()=>quick([
+      {label:t('q_open_booking'),act:()=>{hide();Booking.open({pair:lead.pair,docIdx:lead.docIdx})}},
+      {label:t('q_else'),act:menu}
+    ]));
+  })}
+
+  /* TRANSLATOR */
+  function startTranslator(){
+    lead={type:'translator'};
+    botAfter(t('tr_intro'),750,()=>{
+      askText(()=>{
+        lead.pairs=last;
+        botAfter(t('tr_spec'),550,()=>{
+          askText(()=>{
+            lead.spec=last;
+            botAfter(t('tr_contact'),550,()=>{
+              askText(()=>{
+                lead.contact=last; sys(t('lead_captured'));
+                botAfter(t('tr_done'),750,()=>quick([{label:t('q_signup'),act:()=>{}},{label:t('q_else'),act:menu}]));
+              });
+            });
+          });
+        });
+      });
+    });
+  }
+
+  function answer(key){botAfter(t(key),650,()=>quick([{label:t('q_need'),act:startClient},{label:t('q_become'),act:startTranslator}]))}
+
+  /* free-text capture (scripted fallback) */
+  let last='';
+  function askText(cb){pendingText=cb;input.focus()}
+
+  function route(txt){
+    const x=txt.toLowerCase();
+    if(/cost|price|combien|co[uû]te|prix|tarif|تكلفة|سعر|اسعار|dzd|per word|par mot|كلمة/.test(x))return answer('kb_cost');
+    if(/official|stamp|certif|recogn|officiel|tampon|reconn|رسمي|معتمد|مختوم/.test(x))return answer('kb_official');
+    if(/how long|turnaround|time|fast|urgent|d[eé]lai|combien de temps|وقت|مدة|يستغرق|سرعة/.test(x))return answer('kb_time');
+    if(/pay|cib|edahabia|chargily|payer|paiement|carte|دفع|بطاقة|الذهبية/.test(x))return answer('kb_pay');
+    if(/communicat|talk|contact|chat with|parler|discuter|joindre|تواصل|محادثة|اتصال/.test(x))return answer('kb_communicate');
+    if(/language|arabic|french|english|langue|arabe|fran[cç]ais|anglais|لغة|عرب|فرنس|انجليز|إنجليز/.test(x))return answer('kb_languages');
+    if(/translator|traducteur|become|devenir|rejoind|مترجم|join|انضم|اعمل|أعمل/.test(x))return startTranslator();
+    if(/translat|traduc|document|certif|dossier|ترجم|وثيق|مستند|شهادة|need|besoin|أحتاج|احتاج/.test(x))return startClient();
+    botAfter(t('chat_greet'),600,menu);
+  }
+
+  async function handle(){
+    const txt=input.value.trim();if(!txt)return;input.value='';user(txt);last=txt;
+    if(pendingText){const cb=pendingText;pendingText=null;return cb()}
+    if(CONFIG.USE_API)return live(txt);
+    route(txt);
+  }
+
+  /* ---- live n8n Chat Trigger ---- */
+  async function live(txt){
+    typing();
+    try{
+      const r=await fetch(CONFIG.CHAT_URL,{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({action:'sendMessage',sessionId:sid(),chatInput:txt})});
+      if(!r.ok)throw new Error('status '+r.status);
+      const data=await r.json();
+      stopTyping();
+      const reply=data.output||data.text||data.message||data.response;
+      if(!reply)throw new Error('empty');
+      bot(String(reply).replace(/\n/g,'<br>'));
+    }catch(e){stopTyping();console.warn('chat API failed → scripted fallback:',e);route(txt)}
+  }
+  function sid(){let s=localStorage.getItem('wg_sess');if(!s){s='wg_'+Math.random().toString(36).slice(2);localStorage.setItem('wg_sess',s)}return s}
+
+  send.addEventListener('click',handle);
+  input.addEventListener('keydown',e=>{if(e.key==='Enter')handle()});
+  return {show,hide};
+})();
+</script>
+</body>
+</html>
