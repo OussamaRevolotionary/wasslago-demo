@@ -181,7 +181,11 @@
   .chat-head .ht b{font-family:'Sora';font-size:14.5px;display:block}
   .chat-head .ht span{font-size:11px;color:#d9f4e7;display:flex;align-items:center;gap:5px}
   .chat-head .ht span::before{content:"";width:7px;height:7px;border-radius:50%;background:#5ef0b0;box-shadow:0 0 8px #5ef0b0}
-  .chat-head .x{margin-inline-start:auto;background:none;border:none;color:#fff;font-size:22px;cursor:pointer;line-height:1}
+  .chat-head .hbtn{margin:0;background:none;border:none;color:#fff;cursor:pointer;line-height:1;opacity:.85;display:grid;place-items:center;width:30px;height:30px;border-radius:9px;transition:.15s}
+  .chat-head .hbtn:hover{opacity:1;background:rgba(255,255,255,.12)}
+  .chat-head #chatRestart{margin-inline-start:auto}
+  .chat-head .hbtn svg{width:17px;height:17px}
+  .chat-head .hbtn.close{font-size:22px}
   .chat-body{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:11px;background:#f6f7fc}
   .msg{max-width:85%;padding:10px 13px;border-radius:15px;font-size:13.3px;line-height:1.5;animation:mi .3s ease}
   @keyframes mi{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
@@ -386,7 +390,10 @@
           <div class="chat-head">
             <div class="av">W</div>
             <div class="ht"><b>Wasslago</b><span data-i18n="chat_status">Online · replies instantly</span></div>
-            <button class="x" id="chatClose">×</button>
+            <button class="hbtn" id="chatRestart" aria-label="Restart" data-i18n-title="chat_restart_title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 2.6-6.3L3 8"/><path d="M3 3v5h5"/></svg>
+            </button>
+            <button class="hbtn close" id="chatClose">×</button>
           </div>
           <div class="chat-body" id="chatBody"></div>
           <div class="chat-powered" id="chatPowered" data-i18n="chat_powered">Secure &amp; private · replies in seconds</div>
@@ -463,6 +470,7 @@ const I18N = {
     ptrust:"Trusted by <b>2,000+</b> users · <b>15,725+</b> 5-star reviews",
     menu:"Menu", nav_adv:"Advantages", nav_feat:"Features", nav_join:"Join", nav_faq:"FAQ",
     chat_status:"Online · replies instantly", chat_input_ph:"Type your message…",
+    chat_restart_title:"Start a new conversation", restart_confirm:"Start a new conversation? This clears the current chat.", restart_yes:"Yes, start over", restart_no:"Keep chatting",
     chat_greet:"👋 Welcome to <b>Wasslago</b>! How can I help — do you need a translation, or are you a translator?",
     q_need:"I need a translation", q_become:"I'm a translator", q_cost:"How much does it cost?",
     sc_pair:"Great — which languages do you need?", sc_doc:"Perfect. What type of document is it?",
@@ -518,6 +526,7 @@ const I18N = {
     ptrust:"Adopté par <b>2 000+</b> utilisateurs · <b>15 725+</b> avis 5 étoiles",
     menu:"Menu", nav_adv:"Avantages", nav_feat:"Fonctionnalités", nav_join:"Rejoindre", nav_faq:"FAQ",
     chat_status:"En ligne · répond instantanément", chat_input_ph:"Écrivez votre message…",
+    chat_restart_title:"Démarrer une nouvelle conversation", restart_confirm:"Démarrer une nouvelle conversation ? La discussion actuelle sera effacée.", restart_yes:"Oui, recommencer", restart_no:"Continuer",
     chat_greet:"👋 Bienvenue sur <b>Wasslago</b> ! Comment puis-je aider — besoin d'une traduction, ou êtes-vous traducteur ?",
     q_need:"J'ai besoin d'une traduction", q_become:"Je suis traducteur", q_cost:"Combien ça coûte ?",
     sc_pair:"Très bien — quelles langues vous faut-il ?", sc_doc:"Parfait. Quel type de document ?",
@@ -573,6 +582,7 @@ const I18N = {
     ptrust:"موثوق من <b>+2,000</b> مستخدم · <b>+15,725</b> تقييم 5 نجوم",
     menu:"القائمة", nav_adv:"المزايا", nav_feat:"الميزات", nav_join:"انضم", nav_faq:"الأسئلة",
     chat_status:"متصل · يرد فورًا", chat_input_ph:"اكتب رسالتك…",
+    chat_restart_title:"بدء محادثة جديدة", restart_confirm:"بدء محادثة جديدة؟ سيتم مسح المحادثة الحالية.", restart_yes:"نعم، ابدأ من جديد", restart_no:"متابعة المحادثة",
     chat_greet:"👋 مرحبًا بك في <b>Wasslago</b>! كيف أساعدك — هل تحتاج ترجمة، أم أنت مترجم؟",
     q_need:"أحتاج إلى ترجمة", q_become:"أنا مترجم", q_cost:"كم التكلفة؟",
     sc_pair:"رائع — ما اللغات التي تحتاجها؟", sc_doc:"ممتاز. ما نوع المستند؟",
@@ -624,6 +634,7 @@ function applyLang(lang){
   document.querySelectorAll('[data-i18n]').forEach(el=>{el.textContent = t(el.dataset.i18n)});
   document.querySelectorAll('[data-i18n-html]').forEach(el=>{el.innerHTML = t(el.dataset.i18nHtml)});
   document.querySelectorAll('[data-i18n-ph]').forEach(el=>{el.placeholder = t(el.dataset.i18nPh)});
+  document.querySelectorAll('[data-i18n-title]').forEach(el=>{el.title = t(el.dataset.i18nTitle)});
   document.querySelectorAll('.seg button').forEach(b=>b.classList.toggle('on', b.dataset.lang===lang));
 }
 document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>applyLang(b.dataset.lang)));
@@ -756,12 +767,29 @@ document.getElementById('bookClose').addEventListener('click',Booking.close);
 const Chat = (() => {
   const fab=document.getElementById('pfab'),overlay=document.getElementById('chatOverlay'),
         bodyEl=document.getElementById('chatBody'),input=document.getElementById('chatInput'),
-        send=document.getElementById('chatSend'),close=document.getElementById('chatClose');
+        send=document.getElementById('chatSend'),close=document.getElementById('chatClose'),
+        restartBtn=document.getElementById('chatRestart');
   let opened=false, pendingText=null, lead={};
 
   function show(){overlay.classList.add('open');fab.classList.add('hide');if(!opened){opened=true;greet()}setTimeout(()=>input.focus(),300)}
   function hide(){overlay.classList.remove('open');fab.classList.remove('hide')}
   fab.addEventListener('click',show);close.addEventListener('click',hide);
+
+  // restart — deliberate (confirm) + rotates the session so memory truly resets
+  function askRestart(){
+    if(document.getElementById('restartRow'))return;
+    sys(t('restart_confirm'));
+    const w=document.createElement('div');w.className='quick';w.id='restartRow';
+    const yes=document.createElement('button');yes.textContent=t('restart_yes');yes.onclick=doRestart;
+    const no=document.createElement('button');no.textContent=t('restart_no');no.onclick=()=>w.remove();
+    w.appendChild(yes);w.appendChild(no);bodyEl.appendChild(w);scroll();
+  }
+  function doRestart(){
+    bodyEl.innerHTML='';pendingText=null;lead={};
+    try{sessionStorage.removeItem('wg_sess')}catch(e){}
+    greet();
+  }
+  restartBtn.addEventListener('click',askRestart);
 
   const scroll=()=>{bodyEl.scrollTop=bodyEl.scrollHeight};
   function bot(html){const d=document.createElement('div');d.className='msg bot';d.innerHTML=html;bodyEl.appendChild(d);scroll()}
@@ -854,7 +882,7 @@ const Chat = (() => {
       bot(String(reply).replace(/\n/g,'<br>'));
     }catch(e){stopTyping();console.warn('chat API failed → scripted fallback:',e);route(txt)}
   }
-  function sid(){let s=localStorage.getItem('wg_sess');if(!s){s='wg_'+Math.random().toString(36).slice(2);localStorage.setItem('wg_sess',s)}return s}
+  function sid(){let s;try{s=sessionStorage.getItem('wg_sess')}catch(e){}if(!s){s='wg_'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);try{sessionStorage.setItem('wg_sess',s)}catch(e){}}return s}
 
   send.addEventListener('click',handle);
   input.addEventListener('keydown',e=>{if(e.key==='Enter')handle()});
