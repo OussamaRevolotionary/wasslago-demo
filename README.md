@@ -18,7 +18,7 @@ Built by **OussamaLabs** for Wasslago (wasslago.com). Brand matched to the live 
 
 - **Tap the hamburger** → menu opens with both CTAs (the flaw from the email, fixed).
 - **Tap the chat bubble** → the assistant greets, qualifies you (client or translator), routes you. It talks to your **live n8n** (see §3); if the webhook is unreachable it falls back to a built-in scripted flow so the demo never breaks.
-- **Tap "Find a Translator"** → booking: languages → matched translators → time slot → confirmation. The confirmation reveals a **"what just happened automatically"** panel. Wire `CONFIG.BOOKING_URL` (§4) and it shows a green **LIVE** badge — the emails/calendar invite are real.
+- **Tap "Find a Translator"** → booking: languages → matched translators → time slot → confirmation. The confirmation reveals a **"what just happened automatically"** panel. **Sandbox by default:** without `?live=1` nothing is sent (booking is simulated, badge reads "Demo mode — simulated"; chat uses scripted answers). Open the page with **`?live=1`** to call the n8n workflows; with `CONFIG.BOOKING_URL` set (§4) it shows a green **LIVE** badge and the emails/calendar invite are real.
 - **FR / AR / EN** toggle, top-right. Arabic switches the whole page to right-to-left.
 
 Config lives at the top of the `<script>` in `index.html`:
@@ -58,7 +58,7 @@ The widget POSTs to `CHAT_URL`:
 { "action": "sendMessage", "sessionId": "wg_xxx", "chatInput": "user text" }
 ```
 and reads `{ "output": "assistant reply" }`. That's exactly the n8n Chat Trigger contract — no glue
-code needed. **Is this efficient?** Yes: one webhook call → one Agent (Anthropic) call per message,
+code needed. **Is this efficient?** Yes: one webhook call → one Agent (OpenAI gpt-4o-mini) call per message,
 with a 12-turn memory window. The only operational knob is the CORS setting above.
 
 ---
@@ -88,7 +88,7 @@ CORS is preset to `*` on the webhook so the page can call it. The page POSTs:
 
 ## Notes
 - Brand tokens are CSS variables at the top of `index.html` — recolor in one place.
-- Chat model in the n8n node is `claude-sonnet-4-6`; swap as you like.
+- Chat model in the n8n workflow JSON is OpenAI `gpt-4o-mini`; swap as you like.
 - API keys never live in the page — the live chat goes through n8n, which holds the credential server-side.
 
 **OussamaLabs** · Oussama G · +213 659 86 65 17

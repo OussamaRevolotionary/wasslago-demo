@@ -430,13 +430,15 @@
 
   <!-- footer -->
   <div class="foot">
-    <p data-i18n-html="foot_text"><b>This is the front door fixed — and the work behind it, automated.</b> The chat is wired to a live n8n + Anthropic workflow; the booking triggers a real automation. Happy to walk you through making it live on Wasslago.</p>
+    <p data-i18n-html="foot_text"><b>This is the front door fixed — and the work behind it, automated.</b> The chat is wired to a live n8n + AI workflow (enabled with ?live=1); in demo mode the booking is simulated. Happy to walk you through making it live on Wasslago.</p>
     <div class="contact">Oussama&nbsp;G<small>OussamaLabs · <a href="tel:+213659866517">+213&nbsp;659&nbsp;86&nbsp;65&nbsp;17</a></small></div>
   </div>
 
 </div>
 
 <script>
+/* Sandbox by default: no network calls (n8n webhook / AI) unless the page is opened with ?live=1 */
+const LIVE = new URLSearchParams(location.search).get('live') === '1';
 /* ================================================================
    CONFIG
    ================================================================ */
@@ -654,7 +656,7 @@ document.getElementById('pdclose').addEventListener('click',closeDrawer);
    shared backend POST (booking automation)
    ================================================================ */
 async function postBooking(payload){
-  if(!CONFIG.BOOKING_URL){return {live:false}}
+  if(!LIVE||!CONFIG.BOOKING_URL){return {live:false}}
   try{
     // text/plain = a "simple" request: no CORS preflight, so the call always reaches the endpoint.
     const r=await fetch(CONFIG.BOOKING_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify(payload)});
@@ -677,7 +679,7 @@ const Booking = (() => {
   ];
   const SLOTS=['Today 14:00','Today 16:30','Tomorrow 09:00','Tomorrow 11:30','Wed 10:00','Wed 15:00'];
 
-  function open(prefill){state={pair:null,doc:null,slot:null,translator:null,email:'demo@wasslago.com'};if(prefill)Object.assign(state,prefill);overlay.classList.add('open');render(1)}
+  function open(prefill){state={pair:null,doc:null,slot:null,translator:null,email:''};if(prefill)Object.assign(state,prefill);overlay.classList.add('open');render(1)}
   function close(){overlay.classList.remove('open')}
   function bar(n){return `<div class="sbar">${[1,2,3,4].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</div>`}
 
@@ -701,7 +703,7 @@ const Booking = (() => {
     if(step===3) body.innerHTML = bar(3)+`
       <div class="field"><label>${t('bk_slot')} ${state.translator.name}</label>
         <div class="slots" data-group="slot">${SLOTS.map(s=>`<div class="opt ${state.slot===s?'sel':''}" data-val="${s}" style="text-align:center">${s}</div>`).join('')}</div></div>
-      <div class="field"><label>${t('bk_email')}</label><input class="fld" id="bk-email" type="email" value="${state.email}"></div>
+      <div class="field"><label>${t('bk_email')}</label><input class="fld" id="bk-email" type="email" placeholder="you@example.com" value="${state.email}"></div>
       <div class="bk-foot"><button class="mbtn mbtn-line" onclick="Booking._go(2)">${t('bk_back')}</button>
         <button class="mbtn mbtn-primary" id="bk-next" ${state.slot?'':'disabled'}>${t('bk_confirm')}</button></div>`;
 
@@ -730,7 +732,8 @@ const Booking = (() => {
         event:'booking_confirmed', clientEmail:state.email, pair:state.pair, document:doc,
         slot:state.slot, translatorName:state.translator.name, translatorLangs:state.translator.langs
       }).then(res=>{
-        if(res && res.live){
+        if(!LIVE){const lb=document.getElementById('liveBadge'); if(lb){lb.textContent='Demo mode — simulated';lb.style.display='inline-block'}}
+        else if(res && res.live){
           const lb=document.getElementById('liveBadge'); if(lb)lb.style.display='inline-block';
           const nt=document.getElementById('autoNote'); if(nt)nt.textContent=t('auto_note_live');
         }
@@ -864,7 +867,7 @@ const Chat = (() => {
   async function handle(){
     const txt=input.value.trim();if(!txt)return;input.value='';user(txt);last=txt;
     if(pendingText){const cb=pendingText;pendingText=null;return cb()}
-    if(CONFIG.USE_API)return live(txt);
+    if(LIVE&&CONFIG.USE_API)return live(txt);
     route(txt);
   }
 
